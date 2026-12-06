@@ -290,6 +290,21 @@ label select{appearance:none;-webkit-appearance:none;cursor:pointer;
 label input:focus,label select:focus,label textarea:focus{border-color:var(--line-hi);background:var(--glass-2)}
 .rowlab{flex-direction:row;align-items:center;gap:10px;cursor:pointer;font-size:13px;letter-spacing:.04em;
   text-transform:none;font-family:var(--display);color:var(--text-2)}
+.pl-info{margin:0 0 12px;color:var(--text-3);font-size:13px}
+.pl-form{grid-template-columns:1fr 1fr}
+.pl-tage{display:flex;gap:6px;flex-wrap:wrap;align-self:end}
+.pl-tage button{min-width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.pl-tage button[aria-pressed="true"]{background:var(--amber);border-color:transparent;color:#1a1204;font-weight:700}
+.pl-list{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+#plList .pl-z{font-family:var(--display);text-transform:none;letter-spacing:normal;color:var(--text);margin:0;display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.pl-z:last-child{border-bottom:0}
+.pl-z input{width:18px;height:18px;accent-color:var(--amber)}
+#plList .pl-z small{text-transform:none;letter-spacing:normal;display:block;color:var(--text-3);font-size:12px}
+#plList .pl-z .w{font-family:var(--mono);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.pl-z .w s{opacity:.55;margin-right:6px}
+.pl-z .warn{color:var(--red-ink,#c0392b)}
+.pl-tag{padding:10px 0 2px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+.pl-leer{padding:14px 0;color:var(--text-3);font-size:13.5px}
 .rowlab input{width:20px;height:20px;flex:none;padding:0;accent-color:var(--amber)}
 .err{color:var(--bad);font-size:13px;margin:12px 0 0;text-transform:none;letter-spacing:0;font-family:var(--display)}
 .box{border:1px solid var(--line);border-radius:13px;background:var(--glass);padding:13px 15px;font-size:14px;color:var(--text-2);line-height:1.5}
@@ -547,6 +562,7 @@ html,body{overflow-x:clip}
       <button type="button" data-sp="90" aria-pressed="false">3 Monate</button>
       <button type="button" data-sp="365" aria-pressed="false">12 Monate</button>
     </div>
+    <button class="pill" id="planBtn" type="button" title="Offene Erinnerungen nach Frist und Priorität auf die Tage verteilen">Planen</button>
     <button class="pill primary" id="newTerm" type="button">+ Termin</button>
     <span class="count" id="count"></span>
   </section>
@@ -612,6 +628,8 @@ html,body{overflow-x:clip}
         <option value="offen">offen</option><option value="in Arbeit">in Arbeit</option><option value="wartet">wartet (auf Rückmeldung)</option><option value="erledigt">erledigt</option>
       </select></label>
       <label>Datum<input name="datum" type="date" required></label>
+      <label id="lblFrist" hidden>Frist – spätestens<input name="frist" type="date"></label>
+      <label class="rowlab wide" id="lblFest" hidden><input type="checkbox" name="fest"> fest – beim automatischen Planen nicht verschieben</label>
       <label class="rowlab" id="ganztagsWrap" style="align-self:end;height:42px"><input type="checkbox" name="ganztags" id="ganztags"> ganztägig</label>
       <label id="lblVon">Von<input name="von" type="time"></label>
       <label id="lblBis">Bis<input name="bis" type="time"></label>
@@ -628,6 +646,25 @@ html,body{overflow-x:clip}
 </form></dialog>
 
 <!-- ICS -->
+<!-- Automatisch planen -->
+<dialog id="dlgPlan"><form class="sheet" method="dialog" id="formPlan">
+  <header><h3>Aufgaben planen</h3><button class="pill icon-btn sm" type="button" data-close aria-label="Schließen">✕</button></header>
+  <div class="body">
+    <p class="pl-info">Verteilt offene Erinnerungen ab heute auf die Tage: zuerst nach Frist, dann nach Priorität. Feste und wartende bleiben, wo sie sind.</p>
+    <div class="form pl-form">
+      <label>Aufgaben je Tag<input type="number" id="plProTag" min="1" max="20" step="1"></label>
+      <div class="pl-tage wide" role="group" aria-label="Planbare Wochentage" id="plTage"></div>
+      <label class="rowlab wide"><input type="checkbox" id="plTermine"> Termine des Tages zählen mit</label>
+      <label class="rowlab wide"><input type="checkbox" id="plVor"> auch vorziehen (sonst nie vor dem eingetragenen Datum)</label>
+    </div>
+    <h4 class="sechd" style="margin-top:16px">Vorschlag <span class="opt" id="plCnt"></span></h4>
+    <div id="plList" class="pl-list"></div>
+  </div>
+  <footer>
+    <button class="pill" type="button" data-close>Abbrechen</button>
+    <button class="pill primary" type="submit" id="planGo">Übernehmen</button>
+  </footer>
+</form></dialog>
 <dialog id="dlgIcs"><form class="sheet" method="dialog" id="formIcs">
   <header><h3>ICS-Export</h3><button class="pill icon-btn sm" type="button" data-close aria-label="Schließen">✕</button></header>
   <div class="body">
@@ -1436,7 +1473,7 @@ WBTor({
     "wb-terminbuch-data",
     "wb-terminbuch-export"
   ],
-  "schreiben": "#newTerm,#importBtn,#delTerm,#fsOpen,#fsNew,#fsImport,#remBtn,#remFootBtn,#remGo,#formRem,#fsDetach,#abOpen,#asOpen,#reScan,#addHere,#formTerm,[data-done],[data-edit],[data-tstat]",
+  "schreiben": "#newTerm,#planBtn,#planGo,#importBtn,#delTerm,#fsOpen,#fsNew,#fsImport,#remBtn,#remFootBtn,#remGo,#formRem,#fsDetach,#abOpen,#asOpen,#reScan,#addHere,#formTerm,[data-done],[data-edit],[data-tstat]",
   "ausgabe": "#exportBtn,#fsExport,#icsBtn,#icsGo,#formIcs,#mailBtn,#mailGo,#formMail",
   "demo": {
     "wb-auftragsbuch-data": {
@@ -1845,7 +1882,8 @@ const LEER = {
   app:'werkbank-terminbuch', version:1, updated:null,
   termine:[],           /* eigene Termine und Erinnerungen */
   auftraggeber:[],      /* eigene Auftraggeber – nur nötig, wenn kein Auftragsbuch da ist */
-  ansicht:{ spanne:30 }
+  ansicht:{ spanne:30 },
+  plan:{ proTag:3, tage:[1,1,1,1,1,0,0], termine:true, vorziehen:false }  /* Automatisch planen (Mo…So) */
 };
 let store = structuredClone(LEER);
 let ownHandle = null, ownReady = false, dirty = false, saveT = null;
@@ -1883,6 +1921,8 @@ function normTerm(x){
     ort:String(x.ort || ''), notiz:String(x.notiz || ''),
     prio: art === 'erinnerung' ? prioN(x.prio) : '',
     status: art === 'erinnerung' && ['in Arbeit','wartet'].includes(x.status) ? x.status : '',
+    frist: art === 'erinnerung' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.frist || '')) ? String(x.frist) : '',
+    fest: art === 'erinnerung' && !!x.fest,
     erledigt: typeof x.erledigt === 'string' ? x.erledigt : null,
     angelegt: typeof x.angelegt === 'string' ? x.angelegt : new Date().toISOString() };
 }
@@ -1894,6 +1934,10 @@ function normStore(raw){
     id:String(x.id), name:String(x.name || 'Ohne Namen'), stundensatz:num(x.stundensatz), aktiv:x.aktiv !== false }));
   const sp = parseInt(raw.ansicht && raw.ansicht.spanne, 10);
   d.ansicht.spanne = [30,90,365].includes(sp) ? sp : 30;
+  const pl = raw.plan || {};
+  d.plan = { proTag: Math.max(1, Math.min(20, parseInt(pl.proTag, 10) || 3)),
+    tage: Array.isArray(pl.tage) && pl.tage.length === 7 ? pl.tage.map(x => x ? 1 : 0) : [1,1,1,1,1,0,0],
+    termine: pl.termine !== false, vorziehen: !!pl.vorziehen };
   d.updated = raw.updated || null;
   return d;
 }
@@ -2440,6 +2484,8 @@ function artUmschalten(){
   $('#lblOrt').hidden = er;
   $('#lblPrio').hidden = !er;
   $('#lblTStat').hidden = !er;
+  $('#lblFrist').hidden = !er;
+  $('#lblFest').hidden = !er;
   $('#lblVon').hidden = er || gz;
   $('#lblBis').hidden = er || gz;
 }
@@ -2472,6 +2518,8 @@ function termDlg(id, vorAuf){
   E.notiz.value = t ? t.notiz : '';
   E.prio.value = t && t.prio ? t.prio : 'mittel';
   E.tstatus.value = t ? tStatus(t) : 'offen';
+  E.frist.value = t && t.frist ? t.frist : '';
+  E.fest.checked = !!(t && t.fest);
   datumHand = !!t;
   $('#delTerm').hidden = !t;
   artUmschalten();
@@ -2495,7 +2543,9 @@ $('#formTerm').addEventListener('submit', e => {
   const pl = { art, titel, agbId: o ? String(o.auftraggeberId) : $('#termAgb').value, aufId,
     datum:E.datum.value, von:vonZ, bis:bisZ,
     ort: art === 'erinnerung' ? '' : E.ort.value.trim(), notiz:E.notiz.value.trim(),
-    prio: art === 'erinnerung' ? prioN(E.prio.value) : '' };
+    prio: art === 'erinnerung' ? prioN(E.prio.value) : '',
+    frist: art === 'erinnerung' ? E.frist.value : '', fest: art === 'erinnerung' && E.fest.checked };
+  if (pl.frist && pl.frist < pl.datum) return fehler('Die Frist liegt vor dem Datum.');
   let tt = editId ? store.termine.find(x => x.id === editId) : null;
   if (tt) Object.assign(tt, pl);
   else { tt = Object.assign({ id:uid(), erledigt:null, angelegt:new Date().toISOString() }, pl); store.termine.push(tt); }
@@ -2507,6 +2557,87 @@ $('#delTerm').addEventListener('click', () => {
   if (!confirm('„' + t.titel + '“ löschen?')) return;
   store.termine = store.termine.filter(x => x.id !== editId);
   $('#dlgTerm').close(); save(); neu(); toast('Gelöscht');
+});
+
+/* ═══════ Automatisch planen (seit 06.12.2026) ═══════
+   Offene Erinnerungen werden ab heute auf die Tage verteilt: Frist vor Priorität vor
+   bisherigem Datum. Je Tag passen „proTag“ Aufgaben; feste, wartende und (wahlweise)
+   Termine belegen Plätze. Ohne „vorziehen“ nie vor dem eingetragenen Datum (Wiedervorlage).
+   Passt bis zur Frist nichts mehr, kommt die Aufgabe auf den leersten Tag davor. */
+const PL_TAG = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+const plWtag = d => (new Date(d + 'T12:00:00').getDay() + 6) % 7;
+function planVorschlag(cfg){
+  const h = heute(), last = {}, erlaubt = d => cfg.tage.some(Boolean) ? !!cfg.tage[plWtag(d)] : true;
+  const belege = d => { last[d] = (last[d] || 0) + 1; };
+  const offen = store.termine.filter(t => t.art === 'erinnerung' && !t.erledigt);
+  const fix = offen.filter(t => t.fest || tStatus(t) === 'wartet');
+  fix.forEach(t => { if (t.datum >= h) belege(t.datum); });
+  if (cfg.termine) store.termine.forEach(t => { if (t.art === 'termin' && t.datum >= h) belege(t.datum); });
+  const frei = offen.filter(t => !fix.includes(t)).sort((a, b) =>
+    (a.frist || '9999').localeCompare(b.frist || '9999') || PRIO_RANG[prioN(a.prio)] - PRIO_RANG[prioN(b.prio)]
+    || a.datum.localeCompare(b.datum) || a.titel.localeCompare(b.titel));
+  return frei.map(t => {
+    const start = cfg.vorziehen || t.datum < h ? h : t.datum;
+    let neu = null, warn = '';
+    for (let i = 0, d = start; i < 400; i++, d = plus(d, 1)) {
+      if (t.frist && d > t.frist) break;
+      if (erlaubt(d) && (last[d] || 0) < cfg.proTag) { neu = d; break; }
+    }
+    if (!neu) {
+      if (t.frist && t.frist < start) { neu = start; warn = 'Frist ' + tbKurz(t.frist) + ' überschritten'; }
+      else { /* bis zur Frist alles voll: leerster erlaubter Tag davor */
+        let best = null;
+        for (let d = start; d <= (t.frist || plus(start, 30)); d = plus(d, 1))
+          if (erlaubt(d) && (best == null || (last[d] || 0) < (last[best] || 0))) best = d;
+        neu = best || start; warn = 'Tag überbucht – sonst Frist verpasst';
+      }
+    }
+    belege(neu);
+    return { t, alt:t.datum, neu, warn };
+  });
+}
+function planCfg(){
+  return { proTag: Math.max(1, Math.min(20, parseInt($('#plProTag').value, 10) || 3)),
+    tage: [...$('#plTage').querySelectorAll('button')].map(b => b.getAttribute('aria-pressed') === 'true' ? 1 : 0),
+    termine: $('#plTermine').checked, vorziehen: $('#plVor').checked };
+}
+let planListe = [];
+function planZeichnen(){
+  planListe = planVorschlag(planCfg());
+  const wechsel = planListe.filter(x => x.neu !== x.alt);
+  $('#plCnt').textContent = wechsel.length ? wechsel.length + ' von ' + planListe.length + ' verschoben' : '';
+  if (!planListe.length) { $('#plList').innerHTML = '<div class="pl-leer">Keine offenen Erinnerungen zum Planen.</div>'; $('#planGo').disabled = true; return; }
+  if (!wechsel.length) { $('#plList').innerHTML = '<div class="pl-leer">Alles liegt schon passend – nichts zu verschieben.</div>'; $('#planGo').disabled = true; return; }
+  let tag = '', html = '';
+  planListe.slice().sort((a, b) => a.neu.localeCompare(b.neu) || PRIO_RANG[prioN(a.t.prio)] - PRIO_RANG[prioN(b.t.prio)]).forEach(x => {
+    if (x.neu !== tag) { tag = x.neu; html += '<div class="pl-tag">' + esc(tbKurz(tag)) + (tag === heute() ? ' · heute' : '') + '</div>'; }
+    const an = x.neu !== x.alt, o = orderOf(x.t.aufId);
+    html += '<label class="pl-z"><input type="checkbox" data-pl="' + esc(x.t.id) + '"' + (an ? ' checked' : ' disabled') + '><span>' + esc(x.t.titel)
+      + '<small>' + esc(prioN(x.t.prio)) + (x.t.frist ? ' · Frist ' + esc(tbKurz(x.t.frist)) : '') + (o ? ' · ' + esc(o.titel || o.name || '') : '')
+      + (x.warn ? ' · <span class="warn">' + esc(x.warn) + '</span>' : '') + '</small></span>'
+      + '<span class="w">' + (an ? '<s>' + esc(tbKurz(x.alt)) + '</s>→ ' + esc(tbKurz(x.neu)) : 'bleibt') + '</span></label>';
+  });
+  $('#plList').innerHTML = html;
+  $('#planGo').disabled = false;
+}
+function planOeffnen(){
+  const c = store.plan || LEER.plan;
+  $('#plProTag').value = c.proTag;
+  $('#plTage').innerHTML = PL_TAG.map((n, i) => '<button type="button" aria-pressed="' + (c.tage[i] ? 'true' : 'false') + '">' + n + '</button>').join('');
+  $('#plTermine').checked = c.termine; $('#plVor').checked = c.vorziehen;
+  planZeichnen(); $('#dlgPlan').showModal();
+}
+$('#planBtn').addEventListener('click', planOeffnen);
+$('#plTage').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); planZeichnen(); });
+['plProTag','plTermine','plVor'].forEach(id => $('#' + id).addEventListener('input', planZeichnen));
+$('#formPlan').addEventListener('submit', e => {
+  if (e.submitter && e.submitter.id !== 'planGo') return;
+  store.plan = planCfg();
+  const wahl = new Set([...$('#plList').querySelectorAll('[data-pl]:checked')].map(x => x.dataset.pl));
+  let n = 0;
+  planListe.forEach(x => { if (x.neu !== x.alt && wahl.has(x.t.id)) { x.t.datum = x.neu; n++; } });
+  save(); neu(); toast(n ? n + (n === 1 ? ' Aufgabe verschoben' : ' Aufgaben verschoben') : 'Einstellungen gespeichert');
 });
 
 /* ═══════ ICS ═══════
