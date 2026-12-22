@@ -514,7 +514,50 @@ html,body{overflow-x:clip}
 .tb-chip b{display:block;font-weight:600;hyphens:auto;overflow-wrap:anywhere}.tb-chip small{font-family:var(--mono);font-size:10px;color:var(--text-2)}
 .tb-chip.done{opacity:.5}
 
+/* Kalender über einen gewählten Zeitraum (seit 22.12.2026) */
+.tb-zr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tb-zr .tb-seg,.tb-zk .tb-seg{backdrop-filter:none;-webkit-backdrop-filter:none}
+.tb-zr .tb-seg button,.tb-zk .tb-seg button{height:30px;padding:0 13px;font-size:13px}
+.tb-zr label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font:inherit;font-size:13px;letter-spacing:0;text-transform:none;color:var(--text-2)}
+.tb-zr input{width:auto;height:36px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--film);color:var(--text);font:inherit;font-size:13px}
+.tb-zr .nav2{display:flex;gap:6px}
+.tb-zr .nav2 button{height:34px;min-width:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.tb-zk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.tb-zk>div:first-child{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.tb-zk b{font-size:18px;font-weight:800;font-variation-settings:'wdth' 112}
+.tb-zk span{font-size:13px;color:var(--text-2)}
+.tb-kal{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:5px}
+.tb-kal .wt,.tb-kal .kw{font-family:var(--mono);font-size:10px;color:var(--text-3);text-align:center}
+.tb-kal .kw:not(.wt){padding-top:12px}
+.tb-kz{min-height:96px;min-width:0;border-radius:14px;padding:6px;background:var(--film);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.tb-kz.aus{background:none;border-style:dashed;opacity:.4}
+.tb-kz.we:not(.aus){opacity:.8}
+.tb-kz.heute{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.tb-kz .nr{align-self:flex-start;min-width:26px;height:26px;padding:0 6px;border-radius:9px;border:0;background:none;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tb-kz .nr:hover{background:var(--film)}
+.tb-kz.heute .nr{background:var(--amber);color:var(--on-accent,#12171F)}
+.tb-kz .tb-chip{padding:5px 6px;border-radius:9px;font-size:11px}
+.tb-kz .tb-chip b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tb-kz .mehr{border:0;background:none;color:var(--text-2);font:inherit;font-size:11px;text-align:left;cursor:pointer;padding:2px 6px}
+.tb-lt{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.tb-lt .ld{border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:12px 4px;align-self:start}
+.tb-lt .ld b{font-size:15px}.tb-lt.heute .ld b{color:var(--amber)}.tb-lt .ld small{display:block;font-size:12px;color:var(--text-3)}
+.tb-lt .tb-z{grid-template-columns:48px 10px minmax(0,1fr) auto}
+.tb-lm{margin:18px 0 6px;font-size:13px;color:var(--text-2);font-weight:600}
+.tb-tag.drin:not(.heute){background:color-mix(in srgb,var(--info) 16%,transparent)}
+.tb-tag.rand:not(.heute){background:color-mix(in srgb,var(--info) 34%,transparent);font-weight:800}
+.tb-hin{margin:12px 0 0;font-size:12px;color:var(--text-3)}
+body:not(.tb-spuren) .tools .seg,body:not(.tb-spuren) .tools .count{display:none}
+
 @media (max-width:980px){
+  .tb-kal{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .tb-kal .kw{display:none}
+  .tb-kz{min-height:58px;padding:3px;border-radius:10px;align-items:center;flex-flow:row wrap;align-content:flex-start;justify-content:center}
+  .tb-kz .nr{align-self:auto;flex:0 0 100%;padding:0}
+  .tb-kz .tb-chip{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:var(--c);font-size:0;pointer-events:none}
+  .tb-kz .tb-chip *{display:none}.tb-kz .mehr,.tb-kz .mo{display:none}
+  .tb-lt{grid-template-columns:60px minmax(0,1fr);gap:4px}
+  .tb-lt .tb-z{grid-template-columns:42px 10px minmax(0,1fr)}
   .tb-flaeche{grid-template-columns:minmax(0,1fr)}
   .tb-links{position:static;order:2}
   .tb-woche{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory}
@@ -575,9 +618,20 @@ html,body{overflow-x:clip}
   <button type="button" class="tb-alarm" id="tbAlarm" hidden></button>
   <div class="tb-ueber tb-karte" id="tbUeber" hidden></div>
   <div class="tb-reiter"><div class="tb-seg" role="tablist" aria-label="Ansicht">
-    <button type="button" role="tab" data-tb="tag" class="an">Tag</button><button type="button" role="tab" data-tb="woche">Woche</button><button type="button" role="tab" data-tb="spuren">Spuren</button></div></div>
+    <button type="button" role="tab" data-tb="tag" class="an">Tag</button><button type="button" role="tab" data-tb="woche">Woche</button><button type="button" role="tab" data-tb="kalender">Kalender</button><button type="button" role="tab" data-tb="spuren">Spuren</button></div></div>
   <div class="tb-ans an" id="tbA-tag"><section class="tb-karte" id="tbTag"></section></div>
   <div class="tb-ans" id="tbA-woche"><section class="tb-karte" id="tbWoche"></section></div>
+  <div class="tb-ans" id="tbA-kalender"><section class="tb-karte">
+    <div class="tb-zr">
+      <div class="tb-seg" role="group" aria-label="Schnellwahl Zeitraum"><button type="button" data-zr="2w">2 Wochen</button><button type="button" data-zr="1m">Monat</button><button type="button" data-zr="3m">3 Monate</button></div>
+      <label>von <input type="date" id="tbZvon"></label><label>bis <input type="date" id="tbZbis"></label>
+      <div class="nav2"><button type="button" data-zs="-1" aria-label="Zeitraum zurück">‹</button><button type="button" data-zs="0">Heute</button><button type="button" data-zs="1" aria-label="Zeitraum vor">›</button></div>
+    </div>
+    <div class="tb-zk"><div id="tbZkopf"></div>
+      <div class="tb-seg form2" role="group" aria-label="Darstellung"><button type="button" data-zf="raster">Raster</button><button type="button" data-zf="liste">Liste</button></div>
+    </div>
+    <div id="tbKal"></div>
+  </section></div>
   <div class="tb-ans" id="tbA-spuren">
   <section class="tlwrap">
     <div class="tlbar">
@@ -3192,9 +3246,9 @@ $$('#kinds button').forEach(b => b.addEventListener('click', () => {
 let qT;
 $('#q').addEventListener('input', e => {
   clearTimeout(qT);
-  qT = setTimeout(() => { query = e.target.value.trim().toLowerCase(); renderTimeline(); renderDetail(); }, 160);
+  qT = setTimeout(() => { query = e.target.value.trim().toLowerCase(); renderTimeline(); renderDetail(); tbAlles(); }, 160);
 });
-$('#cSel').addEventListener('change', e => { clientF = e.target.value; selAuf = null; renderTimeline(); renderDetail(); });
+$('#cSel').addEventListener('change', e => { clientF = e.target.value; selAuf = null; renderTimeline(); renderDetail(); tbAlles(); });
 
 /* ═══════ Theme & Start ═══════ */
 $('#themeBtn').addEventListener('click', () => {
@@ -3290,16 +3344,101 @@ function tbMonat(){
   for (let i = 0; i < 42; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i); const s = iso(d);
     const ev = tbAm(sicht, s).filter(e => !e.erledigt);
-    html += '<button type="button" class="tb-tag' + (d.getMonth() !== m - 1 ? ' fremd' : '') + (s === h ? ' heute' : '') + (s === tbWahl && s !== h ? ' wahl' : '')
+    const zr = tbIstKal();
+    html += '<button type="button" class="tb-tag' + (zr && s >= tbZ.von && s <= tbZ.bis ? ' drin' : '') + (zr && (s === tbZ.von || s === tbZ.bis) ? ' rand' : '') + (d.getMonth() !== m - 1 ? ' fremd' : '') + (s === h ? ' heute' : '') + (!zr && s === tbWahl && s !== h ? ' wahl' : '')
       + (d.getDay() % 6 === 0 ? ' we' : '') + (ev.some(e => tbSpaet(e) || (s === h && tbMit(e))) ? ' spaet' : '') + '" data-tag="' + s + '" aria-label="' + fmtDate(s) + (ev.length ? ', ' + ev.length + ' Einträge' : '') + '">'
       + d.getDate() + '<span class="pkt">' + ev.slice(0, 3).map(e => '<i class="tb-k" data-k="' + e.art + '"></i>').join('') + '</span></button>';
   }
   html += '</div><div class="tb-leg">' + [['termin','Termin'],['erinnerung','Erinnerung'],['frist','Frist'],['ms','Meilenstein']]
-    .map(([k, l]) => '<span class="tb-k" data-k="' + k + '"><i></i>' + l + '</span>').join('') + '</div>';
+    .map(([k, l]) => '<span class="tb-k" data-k="' + k + '"><i></i>' + l + '</span>').join('') + '</div>'
+    + (tbIstKal() ? '<p class="tb-hin">' + (tbZstart ? 'Jetzt den letzten Tag antippen.' : 'Ersten und letzten Tag antippen = Zeitraum.') + '</p>' : '');
   box.innerHTML = html;
   box.querySelectorAll('[data-mon]').forEach(b => b.addEventListener('click', () => {
     const d = new Date(j, m - 1 + (+b.dataset.mon), 1, 12); tbMon = iso(d).slice(0, 7); tbMonat(); }));
-  box.querySelectorAll('[data-tag]').forEach(b => b.addEventListener('click', () => { tbWahl = b.dataset.tag; tbMonat(); tbTagZeigen(); tbAnsicht('tag'); }));
+  box.querySelectorAll('[data-tag]').forEach(b => b.addEventListener('click', () => {
+    if (tbIstKal()) { tbZtippen(b.dataset.tag); return; }
+    tbTagOeffnen(b.dataset.tag); }));
+}
+function tbTagOeffnen(s){ tbWahl = s; tbMon = s.slice(0, 7); tbTagZeigen(); tbAnsicht('tag'); }
+
+/* ── Kalender über einen Zeitraum (seit 22.12.2026) ──
+   Schnellwahl, Von/Bis oder zwei Tage im Monat links. Gemerkt wird die Schnellwahl
+   (wandert mit dem Datum) oder der frei gewählte Zeitraum, dazu Raster oder Liste. */
+const TB_ZLS = 'wb-terminbuch-zeitraum', TB_ZMAX = 366;
+const tbIstKal = () => $('#tbA-kalender').classList.contains('an');
+const tbMende = s => plus(plus(s.slice(0, 8) + '01', 32).slice(0, 8) + '01', -1);
+const tbMplus = (s, n) => { const [j, m] = s.split('-').map(Number); return iso(new Date(j, m - 1 + n, 1, 12)); };
+const tbMontag = s => plus(s, -((new Date(s + 'T12:00:00').getDay() + 6) % 7));
+function tbZwahl(w, ab){
+  if (w === '2w') { const v = tbMontag(ab); return { w, von:v, bis:plus(v, 13) }; }
+  const v = ab.slice(0, 8) + '01';
+  return { w, von:v, bis:tbMende(tbMplus(v, w === '3m' ? 2 : 0)) };
+}
+let tbZ = tbZwahl('1m', heute()), tbZform = 'raster', tbZstart = '';
+(function(){
+  try {
+    const g = JSON.parse(localStorage.getItem(TB_ZLS) || 'null'), tag = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(new Date(x + 'T12:00:00'));
+    if (!g) return;
+    if (g.form === 'liste') tbZform = 'liste';
+    if (['2w','1m','3m'].includes(g.w)) tbZ = tbZwahl(g.w, heute());
+    else if (tag(g.von) && tag(g.bis) && g.von <= g.bis && tage(g.bis, g.von) < TB_ZMAX) tbZ = { w:'', von:g.von, bis:g.bis };
+  } catch(e){}
+})();
+function tbZsetzen(z){
+  if (z.von > z.bis) z = { w:'', von:z.bis, bis:z.von };
+  if (tage(z.bis, z.von) >= TB_ZMAX) { z = { w:'', von:z.von, bis:plus(z.von, TB_ZMAX - 1) }; toast('Höchstens ein Jahr auf einmal'); }
+  tbZ = z; tbZstart = '';
+  tbZmerken(); tbMonat(); tbKalZeigen();
+}
+function tbZmerken(){ try { localStorage.setItem(TB_ZLS, JSON.stringify(tbZ.w ? { w:tbZ.w, form:tbZform } : { von:tbZ.von, bis:tbZ.bis, form:tbZform })); } catch(e){} }
+function tbZtippen(s){
+  if (tbZstart) { tbZsetzen({ w:'', von:tbZstart, bis:s }); return; }
+  tbZ = { w:'', von:s, bis:s }; tbZstart = s; tbMonat(); tbKalZeigen();
+}
+function tbZschieben(n){
+  let z;
+  if (!n) z = tbZ.w ? tbZwahl(tbZ.w, heute()) : { w:'', von:heute(), bis:plus(heute(), tage(tbZ.bis, tbZ.von)) };
+  else if (tbZ.w === '1m' || tbZ.w === '3m') z = tbZwahl(tbZ.w, tbMplus(tbZ.von, n * (tbZ.w === '3m' ? 3 : 1)));
+  else { const l = (tage(tbZ.bis, tbZ.von) + 1) * n; z = { w:tbZ.w, von:plus(tbZ.von, l), bis:plus(tbZ.bis, l) }; }
+  tbMon = z.von.slice(0, 7); tbZsetzen(z);
+}
+function tbKalZeigen(){
+  const box = $('#tbKal'); if (!box) return;
+  const h = heute(), sicht = EINTR.filter(sichtbar), sort = (a, b) => (tbMit(b) - tbMit(a)) || tbSort(a, b);
+  document.querySelectorAll('[data-zr]').forEach(b => { const an = b.dataset.zr === tbZ.w; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
+  document.querySelectorAll('[data-zf]').forEach(b => { const an = b.dataset.zf === tbZform; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
+  [['#tbZvon', tbZ.von], ['#tbZbis', tbZ.bis]].forEach(([q, w]) => { const f = $(q); if (f !== document.activeElement || !f.value) f.value = w; });
+  const n = tage(tbZ.bis, tbZ.von) + 1, evs = [];
+  for (let i = 0; i < n; i++) { const s = plus(tbZ.von, i), ev = tbAm(sicht, s).sort(sort); if (ev.length) evs.push([s, ev]); }
+  const summe = evs.reduce((a, x) => a + x[1].length, 0);
+  const lang = s => { const d = new Date(s + 'T12:00:00'); return d.getDate() + '. ' + TB_MON[d.getMonth()] + ' ' + d.getFullYear(); };
+  $('#tbZkopf').innerHTML = '<b>' + (tbZ.w === '1m' ? TB_MON[+tbZ.von.slice(5, 7) - 1] + ' ' + tbZ.von.slice(0, 4) : lang(tbZ.von) + (n > 1 ? ' – ' + lang(tbZ.bis) : '')) + '</b><span>'
+    + n + (n === 1 ? ' Tag · ' : ' Tage · ') + summe + (summe === 1 ? ' Eintrag' : ' Einträge') + '</span>';
+  let html = '';
+  if (tbZform === 'raster') {
+    const map = new Map(evs), a = tbMontag(tbZ.von), e = plus(tbMontag(tbZ.bis), 6);
+    html += '<div class="tb-kal"><span class="wt kw">KW</span>' + ['Mo','Di','Mi','Do','Fr','Sa','So'].map(w => '<span class="wt">' + w + '</span>').join('');
+    for (let s = a, i = 0; s <= e; s = plus(s, 1), i++) {
+      const d = new Date(s + 'T12:00:00'), drin = s >= tbZ.von && s <= tbZ.bis, ev = map.get(s) || [];
+      if (i % 7 === 0) html += '<span class="kw">' + kw(d) + '</span>';
+      html += '<div class="tb-kz' + (drin ? '' : ' aus') + (d.getDay() % 6 === 0 ? ' we' : '') + (s === h ? ' heute' : '') + '"><button type="button" class="nr" data-kt="' + s + '" aria-label="' + fmtDate(s) + ' öffnen">'
+        + d.getDate() + (d.getDate() === 1 || s === tbZ.von ? '<span class="mo">. ' + TB_MON[d.getMonth()].slice(0, 3) + '</span>' : '') + '</button>'
+        + ev.slice(0, 3).map(x => tbTag(x, 'tb-chip', '<b>' + esc(x.titel) + '</b><small>' + (tbMit(x) ? tbSeit(x) : x.von ? esc(x.von) : KIND[x.art]) + '</small>')).join('')
+        + (ev.length > 3 ? '<button type="button" class="mehr" data-kt="' + s + '">+ ' + (ev.length - 3) + ' weitere</button>' : '') + '</div>';
+    }
+    html += '</div>';
+  } else if (!summe) html += '<div class="tb-leer">In diesem Zeitraum steht nichts an.</div>';
+  else {
+    let m = '';
+    evs.forEach(([s, ev]) => {
+      if (s.slice(0, 7) !== m) { m = s.slice(0, 7); html += '<h3 class="tb-lm">' + TB_MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</h3>'; }
+      html += '<div class="tb-lt' + (s === h ? ' heute' : '') + '"><button type="button" class="ld" data-kt="' + s + '"><b>' + tbKurz(s) + '</b><small>' + (s < h ? 'vor ' + tage(h, s) + (tage(h, s) === 1 ? ' Tag' : ' Tagen') : relTxt(tage(s, h))) + '</small></button><div>'
+        + ev.map(x => tbTag(x, 'tb-z', '<span class="d">' + (tbMit(x) ? 'offen' : x.von ? esc(x.von) : 'ganzt.') + '</span><span class="p"></span><span><b>' + esc(x.titel) + '</b><small>' + (tbMit(x) ? tbSeit(x) + ' · ' : '') + tbSub(x) + '</small></span><span class="r">' + KIND[x.art] + '</span>')).join('') + '</div></div>';
+    });
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('[data-kt]').forEach(b => b.addEventListener('click', () => tbTagOeffnen(b.dataset.kt)));
+  box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => termDlg(b.dataset.edit)));
 }
 
 function tbTagZeigen(){
@@ -3357,15 +3496,30 @@ function tbAlarm(){
 function tbAnsicht(v){
   document.querySelectorAll('[data-tb]').forEach(b => { const an = b.dataset.tb === v; b.classList.toggle('an', an); b.setAttribute('aria-selected', an); });
   document.querySelectorAll('.tb-ans').forEach(a => a.classList.toggle('an', a.id === 'tbA-' + v));
+  document.body.classList.toggle('tb-spuren', v === 'spuren');
   try { localStorage.setItem(TB_LS, v); } catch(e){}
+  tbZstart = ''; tbMonat();
+  if (v === 'kalender') tbKalZeigen();
   if (v === 'spuren') { try { renderTimeline(); } catch(e){} }
 }
-function tbAlles(){ tbMonat(); tbAlarm(); tbTagZeigen(); tbWocheZeigen(); }
+function tbAlles(){ tbMonat(); tbAlarm(); tbTagZeigen(); tbWocheZeigen(); tbKalZeigen(); }
 (function(){
   document.querySelectorAll('[data-tb]').forEach(b => b.addEventListener('click', () => tbAnsicht(b.dataset.tb)));
+  document.querySelectorAll('[data-zr]').forEach(b => b.addEventListener('click', () => { const z = tbZwahl(b.dataset.zr, heute()); tbMon = z.von.slice(0, 7); tbZsetzen(z); }));
+  document.querySelectorAll('[data-zs]').forEach(b => b.addEventListener('click', () => tbZschieben(+b.dataset.zs)));
+  document.querySelectorAll('[data-zf]').forEach(b => b.addEventListener('click', () => { tbZform = b.dataset.zf; tbZmerken(); tbKalZeigen(); }));
+  /* Erst übernehmen, wenn das Feld verlassen oder bestätigt ist – sonst springt es beim Tippen der Jahreszahl. */
+  ['#tbZvon', '#tbZbis'].forEach((q, i) => { const f = $(q), nimm = () => {
+      if (!f.value || f.value < '1900' || f.value === (i ? tbZ.bis : tbZ.von)) return;
+      const z = { w:'', von:tbZ.von, bis:tbZ.bis }; z[i ? 'bis' : 'von'] = f.value;
+      if (z.von > z.bis) z[i ? 'von' : 'bis'] = f.value;
+      tbMon = z.von.slice(0, 7); tbZsetzen(z); };
+    f.addEventListener('blur', () => { nimm(); f.value = i ? tbZ.bis : tbZ.von; });
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nimm(); } });
+    f.addEventListener('change', () => { if (f.value >= '1900') nimm(); }); });
   $('#tbAlarm').addEventListener('click', () => { tbUeberAuf = !tbUeberAuf; tbAlarm(); });
   let v = 'tag'; try { v = localStorage.getItem(TB_LS) || 'tag'; } catch(e){}
-  if (!['tag','woche','spuren'].includes(v)) v = 'tag';
+  if (!['tag','woche','kalender','spuren'].includes(v)) v = 'tag';
   tbAnsicht(v);
   setInterval(() => { if (!document.hidden && tbWahl === heute()) tbTagZeigen(); }, 60000);
 })();
