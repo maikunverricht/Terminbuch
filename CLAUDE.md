@@ -12,7 +12,7 @@ Live: <https://maikunverricht.github.io/Terminbuch/>, eingebettet im [Kontor](ht
 ## Daten
 
 - Eigener Bestand: `wb-terminbuch-data`.
-- Liest Stammdaten aus dem Auftragsbuch, Fristen und Meilensteine aus dem Auftragsstatus. Fremde Bestände nie schreiben.
+- Liest Stammdaten aus dem Auftragsbuch, Fristen und Meilensteine aus dem Auftragsstatus, offene Rechnungen aus dem Belegbuch (`wb-belegbuch-kontor-fristen`, `wb-belegbuch-privat-fristen`, nur Aussteller und Fälligkeit). Fremde Bestände nie schreiben.
 - Neuer Speicherschlüssel oder neue Datenbank: in der Sicherung des Kontors eintragen (siehe `CLAUDE.md` im Kontor-Repo), sonst fehlen die Daten in „Alles sichern“.
 
 ## Aussehen
