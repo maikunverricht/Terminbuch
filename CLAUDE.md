@@ -1,5 +1,7 @@
 # Terminbuch
 
+> Gemeinsame Regeln aller Werkzeuge stehen in `.claude/rules/`, dazu die Skills `werkzeug-durchgehen` und `usability`. Das Terminbuch gehört zum Kontor, nicht zur Kette L1–L4: `werkzeugkette.md` gilt hier nur als Hintergrund. Beim Aussehen (Farben, Flächen, Schatten) geht `werkbank-stil` aus dem Kontor vor; aus `usability` gelten Aufbau, Bewegung und Lesbarkeit. Das Band `WBBeispiel` hat das Terminbuch bisher nicht.
+
 Termine, Fristen und Wiedervorlagen als Zeitstrahl je Auftrag, mit ICS-Export.
 
 Live: <https://maikunverricht.github.io/Terminbuch/>, eingebettet im [Kontor](https://github.com/maikunverricht/Kontor).
