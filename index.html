@@ -167,6 +167,7 @@ h1 em{font-style:italic;font-weight:600;background:linear-gradient(94deg,var(--e
   font-family:var(--mono);font-size:11px;color:var(--text-3);display:inline-flex;align-items:center;gap:6px;transition:border-color var(--t-s),color var(--t-s),background var(--t-s)}
 .kinds button i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
 .kinds button[data-k="ms"] i{border-radius:2px;transform:rotate(45deg)}
+.kinds button[data-k="rechnung"] i{border-radius:2px}
 .kinds button[aria-pressed="true"]{border-color:var(--line-hi);color:var(--text);background:var(--glass)}
 .kinds button[aria-pressed="false"] i{background:var(--off)}
 
@@ -205,6 +206,8 @@ h1 em{font-style:italic;font-weight:600;background:linear-gradient(94deg,var(--e
 .mk[data-k="frist"]{--c:var(--teal)}
 .mk[data-k="ms"]{--c:var(--em-2)}
 .mk[data-k="ms"] i{border-radius:2px;transform:rotate(45deg)}
+.mk[data-k="rechnung"]{--c:var(--geld)}
+.mk[data-k="rechnung"] i{border-radius:2px}
 .mk:hover{border-color:var(--c);box-shadow:var(--shadow);z-index:3}
 .mk.late{--c:var(--bad)}
 .mk.done{opacity:.45}
@@ -244,6 +247,8 @@ button.ts{cursor:pointer}
 .ai[data-k="frist"]{--c:var(--teal)}
 .ai[data-k="ms"]{--c:var(--em-2)}
 .ai[data-k="ms"] .dot{border-radius:2px;transform:rotate(45deg)}
+.ai[data-k="rechnung"]{--c:var(--geld)}
+.ai[data-k="rechnung"] .dot{border-radius:2px}
 .ai.late{--c:var(--bad)}
 .ai.done .tx b{text-decoration:line-through;color:var(--text-3)}
 .ai .tx{flex:1;min-width:0}
@@ -432,7 +437,9 @@ html,body{overflow-x:clip}
 .tb-links{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px}
 .tb-karte{border-radius:26px;padding:18px;background:var(--glass);border:1px solid var(--glass-edge);
   backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:var(--shadow)}
-.tb-k{--c:var(--amber)}.tb-k[data-k="erinnerung"]{--c:var(--info)}.tb-k[data-k="frist"]{--c:var(--teal)}.tb-k[data-k="ms"]{--c:var(--em-2)}
+.tb-k{--c:var(--amber)}.tb-k[data-k="erinnerung"]{--c:var(--info)}.tb-k[data-k="frist"]{--c:var(--teal)}.tb-k[data-k="ms"]{--c:var(--em-2)}.tb-k[data-k="rechnung"]{--c:var(--geld)}
+/* Rechnungen aus dem Belegbuch: Farbe wie im Kontor */
+:root{--geld:#D9A86C}:root[data-theme="light"]{--geld:#A56B2F}
 .tb-mk{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .tb-mk b{font-size:18px;font-weight:800;font-variation-settings:'wdth' 112}
 .tb-mk button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer}
@@ -449,7 +456,7 @@ html,body{overflow-x:clip}
 .tb-tag .pkt i{width:5px;height:5px;border-radius:50%;background:var(--c)}
 .tb-tag.heute .pkt i{background:var(--on-accent,#12171F)}
 .tb-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:var(--text-2)}
-.tb-leg span{display:inline-flex;align-items:center;gap:6px}.tb-leg i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.tb-leg span{display:inline-flex;align-items:center;gap:6px}.tb-leg i{width:8px;height:8px;border-radius:50%;background:var(--c)}.tb-leg [data-k="rechnung"] i{border-radius:2px}
 
 .tb-alarm{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;margin-bottom:14px;border-radius:20px;cursor:pointer;text-align:left;font:inherit;color:var(--text);
   background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent);transition:transform var(--t-m) var(--kurve)}
@@ -798,6 +805,7 @@ html .tb-tk .gross{font-weight:400;letter-spacing:-.02em;font-variation-settings
           <button type="button" data-k="erinnerung"  style="--c:var(--info)"  aria-pressed="true"><i></i>Erinnerungen</button>
           <button type="button" data-k="frist"       style="--c:var(--teal)"  aria-pressed="true"><i></i>Fristen</button>
           <button type="button" data-k="ms"          style="--c:var(--em-2)"  aria-pressed="true"><i></i>Meilensteine</button>
+          <button type="button" data-k="rechnung"    style="--c:var(--geld)"  aria-pressed="true"><i></i>Rechnungen</button>
         </div>
       </div>
     </div>
@@ -884,6 +892,7 @@ html .tb-tk .gross{font-weight:400;letter-spacing:-.02em;font-variation-settings
       <label class="rowlab"><input type="checkbox" id="icsErinnerung" checked> Erinnerungen / Wiedervorlagen</label>
       <label class="rowlab"><input type="checkbox" id="icsFrist"> Fristen aus dem Auftragsstatus</label>
       <label class="rowlab"><input type="checkbox" id="icsMs"> Meilensteine aus dem Auftragsstatus</label>
+      <label class="rowlab"><input type="checkbox" id="icsRechnung"> Offene Rechnungen aus dem Belegbuch</label>
       <label>Wecker<select id="icsAlarm">
         <option value="std1" selected>1 Stunde vorher · ganztägig am Morgen</option>
         <option value="min15">15 Minuten vorher · ganztägig am Morgen</option>
@@ -960,6 +969,9 @@ html .tb-tk .gross{font-weight:400;letter-spacing:-.02em;font-variation-settings
       <button class="pill" type="button" id="asOpen">Auftragsstatus-Datei lesen</button>
       <button class="pill" type="button" id="reScan">Erneut suchen</button>
     </div>
+
+    <h4 class="sechd">Belegbuch <span class="opt">optional</span></h4>
+    <div class="box" id="boxBb"></div>
     <p class="err" id="srcNote" style="color:var(--text-3)"></p>
   </div>
   <footer><button class="pill" type="button" data-close style="margin-left:auto">Schließen</button></footer>
@@ -1672,6 +1684,7 @@ WBTor({
   "merkmale": [
     "Termine und Wiedervorlagen je Auftrag",
     "Fristen und Meilensteine aus dem Auftragsstatus",
+    "Offene Rechnungen aus dem Belegbuch",
     "Zeitstrahl über 30, 90 oder 365 Tage",
     "ICS-Export für Outlook, Apple und Google"
   ],
@@ -1759,6 +1772,11 @@ WBTor({
         }
       ]
     },
+    "wb-belegbuch-kontor-fristen": [
+      { "id": "b1", "faellig": "2026-09-22", "titel": "Rechnung Muster Bürobedarf", "rubrik": "buero", "status": "offen" },
+      { "id": "b2", "faellig": "2026-10-01", "titel": "Rechnung Beispiel Hosting", "rubrik": "edv", "status": "offen" }
+    ],
+    "wb-belegbuch-privat-fristen": [],
     "wb-auftragsstatus-data": {
       "app": "werkbank-auftragsstatus",
       "version": 1,
@@ -2034,7 +2052,9 @@ const tage  = (a, b) => Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T1
 const plus  = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); };
 const STATUS = ['geplant','aktiv','pausiert','abgeschlossen','abgerechnet'];
 const OPEN = new Set(['geplant','aktiv','pausiert']);
-const KIND = { termin:'Termin', erinnerung:'Erinnerung', frist:'Frist', ms:'Meilenstein' };
+const KIND = { termin:'Termin', erinnerung:'Erinnerung', frist:'Frist', ms:'Meilenstein', rechnung:'Rechnung' };
+/* Arten mit Fälligkeit: nach dem Tag gelten sie als überfällig. */
+const FAELLIG = new Set(['frist', 'ms', 'rechnung']);
 const relTxt = d => d === 0 ? 'heute' : d === 1 ? 'morgen' : d === -1 ? 'gestern'
   : d < 0 ? Math.abs(d) + ' Tage über' : 'in ' + d + ' Tagen';
 
@@ -2047,12 +2067,13 @@ function toast(msg){
 
 /* ═══════ Ablagen ═══════
    Hoheit: diese Seite führt ihre Termine und Erinnerungen in einer eigenen Datei.
-   Auftragsbuch (Stammdaten) und Auftragsstatus (Fristen, Meilensteine) werden nur
-   gelesen – beides freiwillig, die Seite läuft auch ganz allein. */
+   Auftragsbuch (Stammdaten), Auftragsstatus (Fristen, Meilensteine) und Belegbuch
+   (offene Rechnungen) werden nur gelesen – beides freiwillig, die Seite läuft auch ganz allein. */
 const LS_OWN = 'wb-terminbuch-data';
 const LS_BAK = 'wb-terminbuch-export';
 const LS_AB  = 'wb-auftragsbuch-data';
 const LS_AS  = 'wb-auftragsstatus-data';
+const LS_BB  = { kontor:'wb-belegbuch-kontor-fristen', privat:'wb-belegbuch-privat-fristen' };
 const FSA = 'showOpenFilePicker' in window && 'showSaveFilePicker' in window;
 const APP = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2304,6 +2325,20 @@ async function ladeAs(){
   return 'keins';
 }
 
+/* ═══════ Belegbuch – nur lesen ═══════
+   Je Bereich eine Lesekopie offener Rechnungen: Aussteller und Fälligkeit, keine Beträge.
+   Was hier ankommt, stellt das Belegbuch unter Einstellungen → Fälligkeiten ein.
+   Ist eine Rechnung bezahlt, fehlt sie in der Kopie und verschwindet auch hier. */
+const BB_SPUR = { kontor:'Rechnungen', privat:'Rechnungen privat' };
+const bbUrl = (bereich, id) => 'https://maikunverricht.github.io/Belegbuch/?bereich=' + bereich + (id ? '&beleg=' + encodeURIComponent(id) : '&ansicht=offen');
+let bb = { kontor:[], privat:[] };
+function ladeBb(){
+  for (const b of Object.keys(LS_BB)) {
+    let l = null; try { l = JSON.parse(localStorage.getItem(LS_BB[b]) || 'null'); } catch(e){}
+    bb[b] = (Array.isArray(l) ? l : []).filter(x => x && x.id && x.status === 'offen' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.faellig)));
+  }
+}
+
 /* ═══════ Gemeinsame Sicht ═══════ */
 let KUNDEN = new Map(), AUFTRAEGE = new Map();
 
@@ -2357,12 +2392,15 @@ function alleEintraege(){
         notiz:String(m.notiz || ''), erledigt:m.erreicht || null, aufId, agbId });
     });
   }
+  for (const b of Object.keys(bb)) bb[b].forEach(x =>
+    out.push({ id:'rechnung:' + b + ':' + x.id, quelle:'bb', art:'rechnung', bereich:b, spur:'rechnung:' + b, belegId:String(x.id),
+      titel:String(x.titel || '').trim() || 'Rechnung', datum:x.faellig, von:'', bis:'', ort:'', notiz:'', erledigt:null, aufId:'', agbId:'' }));
   return out;
 }
 
 /* ═══════ Ansicht ═══════ */
 let spanne = 30, von = heute(), query = '', clientF = '', selAuf = null, hitId = null;
-let kinds = { termin:true, erinnerung:true, frist:true, ms:true };
+let kinds = { termin:true, erinnerung:true, frist:true, ms:true, rechnung:true };
 let EINTR = [];
 
 const bis = () => plus(von, spanne);
@@ -2384,7 +2422,7 @@ function spurListe(){
   const sicht = EINTR.filter(sichtbar);
   const m = new Map();
   sicht.forEach(e => {
-    const key = e.aufId || '';
+    const key = e.spur || e.aufId || '';
     if (!m.has(key)) m.set(key, []);
     m.get(key).push(e);
   });
@@ -2392,14 +2430,16 @@ function spurListe(){
     const o = orderOf(id);
     const c = o ? clientOf(o.auftraggeberId) : null;
     const imF = list.filter(imFenster);
-    return { id, o, c,
+    const b = list[0].quelle === 'bb' ? list[0].bereich : '';
+    if (b) return { id, o:null, c:null, bereich:b, name:BB_SPUR[b], unter:'aus dem Belegbuch', status:'', list, imF };
+    return { id, o, c, bereich:'',
       name: o ? o.name : 'Ohne Auftrag',
       unter: o ? ((c ? c.name : 'Ohne Auftraggeber') + (o.projektnummer ? ' · ' + o.projektnummer : '')) : 'Termine ohne Auftragsbezug',
       status: o ? o.status : '', list, imF };
   });
   return spuren.sort((a, b) => {
     if (!a.id !== !b.id) return a.id ? -1 : 1;                       /* „Ohne Auftrag“ ans Ende */
-    const ao = a.o && OPEN.has(a.o.status), bo = b.o && OPEN.has(b.o.status);
+    const ao = !!a.bereich || !!(a.o && OPEN.has(a.o.status)), bo = !!b.bereich || !!(b.o && OPEN.has(b.o.status));
     if (ao !== bo) return ao ? -1 : 1;
     const ad = a.imF.map(e => e.datum).sort()[0] || '9999';
     const bd = b.imF.map(e => e.datum).sort()[0] || '9999';
@@ -2474,7 +2514,7 @@ function packe(list, breitePx){
 function markHTML(p, spurId){
   const { e, z, txt } = p;
   const h = heute();
-  const spaet = !e.erledigt && e.datum < h && (e.art === 'frist' || e.art === 'ms');
+  const spaet = !e.erledigt && e.datum < h && FAELLIG.has(e.art);
   const cls = ['mk', spaet ? 'late' : '', e.erledigt ? 'done' : '', hitId === e.id ? 'hit' : ''].filter(Boolean).join(' ');
   return '<button class="' + cls + '" type="button" data-k="' + e.art + '" data-id="' + esc(e.id) + '" data-spur="' + esc(spurId) + '"'
     + ' style="left:' + posPct(e.datum).toFixed(3) + '%;top:' + (7 + z * 25) + 'px"'
@@ -2517,7 +2557,8 @@ function renderTimeline(){
   $('#count').textContent = imF.length + ' von ' + gesamt.length + ' Einträgen im Zeitraum · ' + spuren.length + ' Spuren';
   $('#tlFoot').innerHTML = 'Senkrechte Linie = heute · Marke anklicken öffnet den Eintrag · '
     + (asMode === 'keins' ? 'kein Auftragsstatus gefunden – Fristen und Meilensteine bleiben leer'
-       : 'Fristen und Meilensteine werden aus dem Auftragsstatus gelesen');
+       : 'Fristen und Meilensteine werden aus dem Auftragsstatus gelesen')
+    + (bb.kontor.length + bb.privat.length ? ' · Rechnungen aus dem Belegbuch' : '');
 
   $$('#tlGrid [data-lane]').forEach(b => b.addEventListener('click', () => {
     selAuf = selAuf === b.dataset.lane ? null : b.dataset.lane;
@@ -2535,7 +2576,7 @@ function renderKPIs(){
   const h = heute(), w = plus(h, 7);
   const alle = EINTR.filter(e => !e.erledigt);
   const woche = alle.filter(e => e.datum >= h && e.datum < w).length;
-  const spaet = alle.filter(e => e.datum < h && (e.art === 'frist' || e.art === 'ms')).length;
+  const spaet = alle.filter(e => e.datum < h && FAELLIG.has(e.art)).length;
   const erinn = alle.filter(e => e.art === 'erinnerung' && e.datum <= h).length;
   const naechst = alle.filter(e => e.art === 'termin' && e.datum >= h).sort((a,b) => a.datum.localeCompare(b.datum) || String(a.von).localeCompare(String(b.von)))[0];
   $('#kpis').innerHTML =
@@ -2565,7 +2606,7 @@ function agendaHTML(list){
         + '<span class="rel' + (d < 0 ? ' late' : d <= 7 ? ' due' : '') + '">' + relTxt(d) + '</span></li>';
     }
     const o = orderOf(e.aufId), c = clientOf(e.agbId);
-    const spaet = !e.erledigt && e.datum < h && (e.art === 'frist' || e.art === 'ms');
+    const spaet = !e.erledigt && e.datum < h && FAELLIG.has(e.art);
     const sub = [];
     if (o) sub.push(esc(o.name) + (c ? ' · ' + esc(c.name) : ''));
     else if (c) sub.push(esc(c.name));
@@ -2576,6 +2617,7 @@ function agendaHTML(list){
     if (e.prio) sub.push('<span class="pr" data-p="' + e.prio + '">' + e.prio + '</span>');
     if (e.art === 'frist' && e.beginn && !e.erledigt) sub.push((e.beginn <= h ? 'dran seit ' : 'Beginn ') + fmtDate(e.beginn));
     if (e.quelle === 'as') sub.push(KIND[e.art] + ' aus dem Auftragsstatus');
+    if (e.quelle === 'bb') sub.push(tbSub(e));
     if (e.erledigt && !e.tstat) sub.push('erledigt');
     if (e.notiz && e.art !== 'frist') sub.push(esc(String(e.notiz).replace(/\s+/g, ' ').slice(0, 90)));
     out += '<li class="ai' + (spaet ? ' late' : '') + (e.erledigt ? ' done' : '') + '" data-k="' + e.art + '" id="ai-' + esc(e.id) + '">'
@@ -2604,7 +2646,7 @@ function renderDetail(scroll){
     const s = spurListe().find(x => x.id === selAuf);
     if (!s) { selAuf = null; return renderDetail(); }
     const offen = s.list.filter(e => !e.erledigt);
-    const spaet = offen.filter(e => e.datum < h && (e.art === 'frist' || e.art === 'ms'));
+    const spaet = offen.filter(e => e.datum < h && FAELLIG.has(e.art));
     const kommend = offen.filter(e => e.datum >= h).sort(sort);
     const frueher = s.list.filter(e => e.datum < h && !spaet.includes(e)).sort(sort).reverse();
     box.innerHTML =
@@ -2615,18 +2657,19 @@ function renderDetail(scroll){
       + (s.status ? ' · Auftrag ' + esc(s.status) : '') + '</div></div>'
       + '<div class="d-acts">'
       + (s.o ? '<button class="pill sm" type="button" id="mailBtn">Kommunizieren</button>' : '')
-      + '<button class="pill sm" type="button" id="addHere">+ Termin für diesen Auftrag</button>'
+      + (s.bereich ? '<a class="pill sm" href="' + bbUrl(s.bereich) + '">Im Belegbuch öffnen</a>'
+          : '<button class="pill sm" type="button" id="addHere">+ Termin für diesen Auftrag</button>')
       + '<button class="pill icon-btn sm" type="button" id="closeD" aria-label="Schließen">✕</button>'
       + '</div></div>'
       + (spaet.length ? '<h4 class="sechd" style="margin-top:20px">Überfällig <span class="opt">' + spaet.length + '</span></h4>' + agendaHTML(spaet.sort(sort)) : '')
       + '<h4 class="sechd" style="margin-top:20px">Kommt <span class="opt">' + kommend.length + '</span></h4>' + agendaHTML(kommend)
       + (frueher.length ? '<h4 class="sechd" style="margin-top:20px">War <span class="opt">' + frueher.length + '</span></h4>' + agendaHTML(frueher.slice(0, 40)) : '');
     $('#closeD').addEventListener('click', () => { selAuf = null; hitId = null; renderTimeline(); renderDetail(); });
-    $('#addHere').addEventListener('click', () => termDlg(null, s.id));
+    const ah = $('#addHere'); if (ah) ah.addEventListener('click', () => termDlg(null, s.id));
     const mb = $('#mailBtn'); if (mb) mb.addEventListener('click', () => mailDlg(s));
   } else {
     const offen = sicht.filter(e => !e.erledigt);
-    const spaet = offen.filter(e => e.datum < h && (e.art === 'frist' || e.art === 'ms')).sort(sort);
+    const spaet = offen.filter(e => e.datum < h && FAELLIG.has(e.art)).sort(sort);
     const kommend = offen.filter(e => e.datum >= h).sort(sort);
     box.innerHTML =
         '<div class="d-head"><div style="min-width:0">'
@@ -2886,7 +2929,7 @@ function icsBauen(list, wecker){
   const ts = stempel();
   list.forEach(e => {
     const o = orderOf(e.aufId), c = clientOf(e.agbId);
-    const titel = (e.art === 'frist' ? 'Frist: ' : e.art === 'ms' ? 'Meilenstein: ' : e.art === 'erinnerung' ? 'Wiedervorlage: ' : '') + e.titel;
+    const titel = (e.art === 'frist' ? 'Frist: ' : e.art === 'ms' ? 'Meilenstein: ' : e.art === 'erinnerung' ? 'Wiedervorlage: ' : e.art === 'rechnung' ? 'Fällig: ' : '') + e.titel;
     const besch = [o ? 'Auftrag: ' + o.name : '', c ? 'Auftraggeber: ' + c.name : '',
       o && o.projektnummer ? 'Projektnummer: ' + o.projektnummer : '', e.notiz || '',
       'aus dem Terminbuch der Werkbank Unverricht'].filter(Boolean).join('\n');
@@ -2917,7 +2960,7 @@ function icsBauen(list, wecker){
 $('#icsBtn').addEventListener('click', () => { $('#errIcs').hidden = true; $('#dlgIcs').showModal(); });
 $('#formIcs').addEventListener('submit', async e => {
   const arten = { termin:$('#icsTermin').checked, erinnerung:$('#icsErinnerung').checked,
-    frist:$('#icsFrist').checked, ms:$('#icsMs').checked };
+    frist:$('#icsFrist').checked, ms:$('#icsMs').checked, rechnung:$('#icsRechnung').checked };
   const r = $('#icsRange').value, h = heute();
   let list = EINTR.filter(x => arten[x.art]);
   if (clientF) list = list.filter(x => String(x.agbId) === clientF);
@@ -2967,7 +3010,12 @@ function srcDlg(){
     : (asMode === 'file' ? 'Verknüpfte Datei wird gelesen' : 'Lesekopie im Browser')
       + ' – <b>' + nT + ' Fristen</b> und <b>' + nM + ' Meilensteine</b>.';
 
-  $('#srcNote').textContent = 'Auftragsbuch und Auftragsstatus werden nur gelesen. Geschrieben wird allein die eigene Datei – '
+  const nR = bb.kontor.length + bb.privat.length;
+  $('#boxBb').innerHTML = nR
+    ? 'Lesekopie im Browser – <b>' + nR + (nR === 1 ? ' offene Rechnung' : ' offene Rechnungen') + '</b>' + (bb.privat.length ? ', davon ' + bb.privat.length + ' privat' : '') + '. Beträge werden nicht übernommen.'
+    : 'Keine offenen Rechnungen gemeldet. Sie erscheinen, sobald das Belegbuch auf diesem Gerät mit seinem Ordner geöffnet war.';
+
+  $('#srcNote').textContent = 'Auftragsbuch, Auftragsstatus und Belegbuch werden nur gelesen. Geschrieben wird allein die eigene Datei – '
     + 'To-dos und Meilensteine änderst du dort, wo sie geführt werden: im Auftragsstatus.';
   if (!$('#dlgSrc').open) $('#dlgSrc').showModal();
 }
@@ -3377,7 +3425,7 @@ $('#asOpen').addEventListener('click', async () => {
   asHandle = h; as = normAs(await readHandle(h)); asMode = 'file';
   neu(); srcDlg(); toast('Auftragsstatus gelesen: ' + h.name);
 });
-$('#reScan').addEventListener('click', async () => { abMode = await ladeAb(); asMode = await ladeAs(); neu(); srcDlg(); toast('Erneut gesucht'); });
+$('#reScan').addEventListener('click', async () => { abMode = await ladeAb(); asMode = await ladeAs(); ladeBb(); neu(); srcDlg(); toast('Erneut gesucht'); });
 
 /* ═══════ Bedienung ═══════ */
 $$('.seg button').forEach(b => b.addEventListener('click', () => {
@@ -3428,9 +3476,10 @@ async function frisch(){
   abMode = await ladeAb();
   if (asMode === 'file' && asHandle) { try { as = normAs(await readHandle(asHandle)); } catch(e){} }
   else { try { const raw = localStorage.getItem(LS_AS); if (raw) { as = normAs(JSON.parse(raw)); asMode = 'local'; } } catch(e){} }
+  ladeBb();
   neu();
 }
-addEventListener('storage', e => { if (e.key === LS_AB || e.key === LS_AS) frisch(); });
+addEventListener('storage', e => { if (e.key === LS_AB || e.key === LS_AS || e.key === LS_BB.kontor || e.key === LS_BB.privat) frisch(); });
 addEventListener('visibilitychange', () => { if (!document.hidden) frisch(); });
 
 async function boot(){
@@ -3452,9 +3501,10 @@ async function boot(){
   $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.sp === spanne)));
   von = startVon();
   chipIdle();
-  /* 2 · Auftragsbuch und Auftragsstatus – freiwillig, nur lesend */
+  /* 2 · Auftragsbuch, Auftragsstatus und Belegbuch – freiwillig, nur lesend */
   abMode = await ladeAb();
   asMode = await ladeAs();
+  ladeBb();
   neu();
   if (!EINTR.length) toast('Noch nichts eingetragen – lege oben rechts einen Termin an.');
 }
@@ -3463,24 +3513,27 @@ async function boot(){
    Links der Monat mit Punkten je Art, rechts der gewählte Tag mit Zeitleiste,
    die Woche in sieben Spalten und die bisherigen Spuren. Überfälliges steht
    als Leiste darüber. Eigene Einträge öffnen den Dialog, gelesene springen in
-   den Auftragsstatus. */
+   den Auftragsstatus oder ins Belegbuch. */
 const TB_LS = 'wb-terminbuch-ansicht';
 const TB_MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const TB_WT = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 let tbWahl = heute(), tbMon = heute().slice(0, 7), tbWoche = 0, tbUeberAuf = false;
 const tbSort = (a, b) => a.datum.localeCompare(b.datum) || String(a.von || '99').localeCompare(String(b.von || '99')) || a.titel.localeCompare(b.titel, 'de');
-const tbSpaet = e => !e.erledigt && e.datum < heute() && (e.art === 'frist' || e.art === 'ms');
+const tbSpaet = e => !e.erledigt && e.datum < heute() && FAELLIG.has(e.art);
 /* Seit 21.11.2026: Was sich schließen lässt (Erinnerung, Frist, Meilenstein) und noch offen in der
    Vergangenheit liegt, wandert in Tag, Woche und Monat auf heute – mit „seit …“. Das gespeicherte
    Datum bleibt unverändert. Termine ohne Abschluss bleiben an ihrem Tag. */
-const tbMit = e => !e.erledigt && e.datum < heute() && (e.art === 'erinnerung' || e.art === 'frist' || e.art === 'ms');
+const tbMit = e => !e.erledigt && e.datum < heute() && (e.art === 'erinnerung' || FAELLIG.has(e.art));
 function tbAm(sicht, s){ const h = heute();
   if (s === h) return sicht.filter(e => e.datum === s || tbMit(e));
   return sicht.filter(e => e.datum === s && !(s < h && tbMit(e))); }
 const tbSeit = e => 'seit ' + String(e.datum.slice(8, 10)) + '.' + String(e.datum.slice(5, 7)) + '.';
-function tbSub(e){ const o = orderOf(e.aufId), c = clientOf(e.agbId);
+function tbSub(e){
+  if (e.quelle === 'bb') return 'aus dem Belegbuch' + (e.bereich === 'privat' ? ' · privat' : '');
+  const o = orderOf(e.aufId), c = clientOf(e.agbId);
   return [o ? o.name : '', c ? c.name : '', e.ort ? '◎ ' + e.ort : ''].filter(Boolean).map(esc).join(' · ') || (e.quelle === 'as' ? 'aus dem Auftragsstatus' : 'ohne Auftrag'); }
 function tbAttr(e){
+  if (e.quelle === 'bb') return ' href="' + bbUrl(e.bereich, e.belegId) + '" title="Im Belegbuch öffnen"';
   return e.quelle === 'eigen' ? ' type="button" data-edit="' + esc(e.id) + '"'
     : ' href="https://maikunverricht.github.io/Auftragsstatus/' + (e.aufId ? '#a=' + encodeURIComponent(e.aufId) : '') + '" title="Im Auftragsstatus öffnen"';
 }
@@ -3502,7 +3555,7 @@ function tbMonat(){
       + (d.getDay() % 6 === 0 ? ' we' : '') + (ev.some(e => tbSpaet(e) || (s === h && tbMit(e))) ? ' spaet' : '') + '" data-tag="' + s + '" aria-label="' + fmtDate(s) + (ev.length ? ', ' + ev.length + ' Einträge' : '') + '">'
       + d.getDate() + '<span class="pkt">' + ev.slice(0, 3).map(e => '<i class="tb-k" data-k="' + e.art + '"></i>').join('') + '</span></button>';
   }
-  html += '</div><div class="tb-leg">' + [['termin','Termin'],['erinnerung','Erinnerung'],['frist','Frist'],['ms','Meilenstein']]
+  html += '</div><div class="tb-leg">' + [['termin','Termin'],['erinnerung','Erinnerung'],['frist','Frist'],['ms','Meilenstein'],['rechnung','Rechnung']]
     .map(([k, l]) => '<span class="tb-k" data-k="' + k + '"><i></i>' + l + '</span>').join('') + '</div>'
     + (tbIstKal() ? '<p class="tb-hin">' + (tbZstart ? 'Jetzt den letzten Tag antippen.' : 'Ersten und letzten Tag antippen = Zeitraum.') + '</p>' : '');
   box.innerHTML = html;
