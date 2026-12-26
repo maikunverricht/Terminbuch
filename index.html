@@ -2196,6 +2196,15 @@ function normStore(raw){
 }
 
 /* ── Datei lesen/schreiben ── */
+/* Nur eigene Sicherungen annehmen: eine fremde Datei gälte sonst als leerer Bestand */
+function eigeneDatei(raw, name){
+  if (raw && typeof raw === 'object' && Array.isArray(raw.termine)) return raw;
+  throw new Error('„' + name + '“ ist keine Sicherung aus dem Terminbuch. Es wurde nichts geändert.');
+}
+const dateiFehler = (e, sonst) => toast(e && /^„/.test(e.message) ? e.message : sonst);
+/* Umfang des Bestands für Rückfragen vor dem Ersetzen */
+const umfang = d => d.termine.length;
+const umfangTxt = d => umfang(d) + ' Termine';
 async function readHandle(h){ const txt = await (await h.getFile()).text(); return txt.trim() ? JSON.parse(txt) : structuredClone(LEER); }
 async function writeHandle(h, payload){
   const w = await h.createWritable();
@@ -2224,9 +2233,16 @@ function save({ immediate = false } = {}){
 async function attach(h, { load = true } = {}){
   const p = await h.queryPermission({ mode:'readwrite' });
   if (p !== 'granted' && await h.requestPermission({ mode:'readwrite' }) !== 'granted') return false;
+  let neuD = null;
+  if (load) {
+    neuD = normStore(eigeneDatei(await readHandle(h), h.name));
+    const inhalt = d => JSON.stringify(d.termine);
+    if (umfang(store) && inhalt(neuD) !== inhalt(store)
+      && !confirm('Die Datei „' + h.name + '“ (' + umfangTxt(neuD) + ') ersetzt den aktuellen Bestand (' + umfangTxt(store) + '). Fortfahren?')) return false;
+  }
   ownHandle = h; ownReady = true;
   await idb.set('wb-terminbuch', 'handle', h);
-  if (load) { store = normStore(await readHandle(h)); spiegeln(); }
+  if (neuD) { store = neuD; spiegeln(); }
   chipIdle();
   return true;
 }
@@ -2235,7 +2251,7 @@ async function fsOpen(){
   try {
     const [h] = await showOpenFilePicker({ multiple:false, types:[{ description:'Terminbuch (JSON)', accept:{ 'application/json':['.json'] } }] });
     if (await attach(h)) { spanne = store.ansicht.spanne; neu(); srcDlg(); toast('Verbunden mit ' + h.name); }
-  } catch(e){ if (e.name !== 'AbortError') toast('Datei konnte nicht geöffnet werden.'); }
+  } catch(e){ if (e.name !== 'AbortError') dateiFehler(e, 'Datei konnte nicht geöffnet werden.'); }
 }
 async function fsNew(){
   if (!FSA) { toast('Dieser Browser kann keine Datei anlegen – bitte Export verwenden.'); return; }
@@ -2651,7 +2667,7 @@ function agendaHTML(list){
       + (e.quelle === 'eigen'
           ? '<button class="pill icon-btn sm" type="button" data-edit="' + esc(e.id) + '" aria-label="Bearbeiten">✎</button>'
             + (e.art === 'erinnerung' ? '<button class="pill sm" type="button" data-done="' + esc(e.id) + '">' + (e.erledigt ? 'zurück' : 'erledigt') + '</button>' : '')
-          : '<span class="tag fremd">gelesen</span>')
+          : '<a class="pill sm"' + tbAttr(e) + ' aria-label="' + (e.quelle === 'bb' ? 'Im Belegbuch öffnen' : 'Im Auftragsstatus öffnen') + '">öffnen</a>')
       + '</span></li>';
   });
   return out + '</ul>';
@@ -3054,13 +3070,13 @@ $('#fsImport').addEventListener('click', () => { $('#dlgSrc').close(); $('#ownIn
 $('#ownInput').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   try {
-    const d = normStore(JSON.parse(await f.text()));
-    if (!confirm('Import ersetzt den aktuellen Bestand durch den aus „' + f.name + '“. Fortfahren?')) return;
+    const d = normStore(eigeneDatei(JSON.parse(await f.text()), f.name));
+    if (!confirm('Import ersetzt den aktuellen Bestand (' + umfangTxt(store) + ') durch den aus „' + f.name + '“ (' + umfangTxt(d) + '). Fortfahren?')) return;
     store = d; selAuf = null; hitId = null; spanne = store.ansicht.spanne;
     $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.sp === spanne)));
     await save({ immediate:true }); neu();
     toast('Importiert aus ' + f.name);
-  } catch(err){ toast('Datei konnte nicht gelesen werden.'); }
+  } catch(err){ dateiFehler(err, 'Datei konnte nicht gelesen werden.'); }
   finally { e.target.value = ''; }
 });
 
@@ -3451,17 +3467,21 @@ $('#asOpen').addEventListener('click', async () => {
 $('#reScan').addEventListener('click', async () => { abMode = await ladeAb(); asMode = await ladeAs(); ladeBb(); neu(); srcDlg(); toast('Erneut gesucht'); });
 
 /* ═══════ Bedienung ═══════ */
+/* Heute sichtbar machen, mit zwei Tagen Rückblick. Am Rechner passt meist alles, dann bleibt es bei 0. */
+function tlHeute(){
+  $('#tlScroll').scrollLeft = Math.max(0, posPct(plus(heute(), -Math.min(2, Math.round(spanne / 30)))) / 100 * Math.round(spanne * PX()));
+}
 $$('.seg button').forEach(b => b.addEventListener('click', () => {
   spanne = parseInt(b.dataset.sp, 10);
   store.ansicht.spanne = spanne; save();
   von = startVon();
   $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.sp === spanne)));
   renderTimeline(); renderDetail();
-  $('#tlScroll').scrollLeft = 0;
+  tlHeute();
 }));
 $('#spPrev').addEventListener('click',  () => { von = plus(von, -Math.round(spanne / 2)); renderTimeline(); });
 $('#spNext').addEventListener('click',  () => { von = plus(von,  Math.round(spanne / 2)); renderTimeline(); });
-$('#spToday').addEventListener('click', () => { von = startVon(); renderTimeline(); $('#tlScroll').scrollLeft = 0; });
+$('#spToday').addEventListener('click', () => { von = startVon(); renderTimeline(); tlHeute(); });
 $$('#kinds button').forEach(b => b.addEventListener('click', () => {
   kinds[b.dataset.k] = !kinds[b.dataset.k];
   b.setAttribute('aria-pressed', String(kinds[b.dataset.k]));
@@ -3484,6 +3504,10 @@ $('#themeBtn').addEventListener('click', () => {
 $('meta[name="theme-color"]').content = root.getAttribute('data-theme') === 'light' ? '#EEF1F6' : '#06090E';
 $('#yr').textContent = new Date().getFullYear();
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+/* Wegwischen am Handy: nicht auf den Zeitgeber warten */
+const sofort = () => { if (dirty) { clearTimeout(saveT); save({ immediate:true }); } };
+addEventListener('pagehide', sofort);
+document.addEventListener('visibilitychange', () => { if (document.hidden) sofort(); });
 
 function neu(){
   sammleStamm();
@@ -3708,8 +3732,15 @@ function tbWocheZeigen(){
       + ev.map(e => tbTag(e, 'tb-chip', '<b>' + esc(e.titel) + '</b><small>' + (tbMit(e) ? tbSeit(e) : e.von ? esc(e.von) : KIND[e.art]) + '</small>')).join('') + '</div>';
   }
   box.innerHTML = html + '</div>';
+  tbHeuteZeigen();
   box.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { tbWoche = +b.dataset.w === 0 ? 0 : tbWoche + (+b.dataset.w); tbWocheZeigen(); }));
   box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => termDlg(b.dataset.edit)));
+}
+
+/* Am Handy läuft die Woche seitlich: heute an den linken Rand holen, sonst beginnt sie immer am Montag */
+function tbHeuteZeigen(){
+  const w = $('#tbWoche .tb-woche'), t = w && w.querySelector('.tb-wt.heute');
+  if (t && w.scrollWidth > w.clientWidth) w.scrollLeft = t.offsetLeft - w.offsetLeft;
 }
 
 function tbAlarm(){
@@ -3729,7 +3760,8 @@ function tbAnsicht(v){
   try { localStorage.setItem(TB_LS, v); } catch(e){}
   tbZstart = ''; tbMonat();
   if (v === 'kalender') tbKalZeigen();
-  if (v === 'spuren') { try { renderTimeline(); } catch(e){} }
+  if (v === 'woche') tbHeuteZeigen();
+  if (v === 'spuren') { try { renderTimeline(); tlHeute(); } catch(e){} }
 }
 function tbAlles(){ tbMonat(); tbAlarm(); tbTagZeigen(); tbWocheZeigen(); tbKalZeigen(); }
 (function(){
